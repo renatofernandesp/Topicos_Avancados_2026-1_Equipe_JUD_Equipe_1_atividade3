@@ -1,0 +1,24 @@
+=== LEI Nº 14.133, DE 1º DE ABRIL DE 2021 (NOVA LEI DE LICITAÇÕES) ===
+
+Art. 22. O edital poderá estabelecer matriz de alocação de riscos entre o contratante e o contratado, hipótese em que o taxa de risco integrará o valor estimado da contratação.
+§ 1º A matriz de alocação de riscos de que trata o caput deste artigo deverá ser obrigatoriamente adotada nas contratações de grande vulto e nos regimes de contratação integrada e semi-integrada.
+
+Art. 25. O edital de licitação poderá exigir que o licitante vencedor implante programa de integridade (compliance) no prazo de 6 (seis) meses a contar da celebração do contrato, conforme regulamento.
+§ 4º Nas contratações de obras, serviços e fornecimentos de grande vulto, a exigência de que trata o caput deste artigo é obrigatória e deve constar do edital de licitação.
+
+=== DIREITO PENAL BRASILEIRO - LEGISLAÇÃO RECENTE ===
+
+Art. 147-A do Código Penal (Stalking / Perseguição):
+Perseguir alguém, reiteradamente e por qualquer meio, ameaçando-lhe a integridade física ou psicológica, restringindo-lhe a capacidade de locomoção ou, de qualquer forma, invadindo ou perturbando sua esfera de liberdade ou privacidade.
+Pena - reclusão, de 6 (meses) a 2 (dois) anos, e multa.
+§ 1º A pena é aumentada de metade se o crime é cometido:
+I - contra criança, adolescente ou idoso;
+II - contra mulher por razões da condição de sexo feminino;
+III - mediante concurso de 2 (duas) ou mais pessoas ou com o emprego de arma de fogo.
+
+=== DIREITO DO TRABALHO BRASILEIRO - TELETRABALHO E ACORDO COLETIVO ===
+
+Art. 75-B da CLT (Teletrabalho):
+Considera-se teletrabalho ou trabalho a distância a prestação de serviços fora das dependências do empregador, com a utilização de tecnologias de informação e de comunicação, que, por sua natureza, não se configurem como trabalho externo.
+§ 1º O comparecimento, mesmo que habitual, às dependências do empregador para a realização de atividades específicas, que exijam a presença do empregado no estabelecimento, não descaracteriza o regime de teletrabalho ou trabalho a distância.
+§ 5º O tempo de uso de equipamentos tecnológicos e de infraestrutura necessária, bem como de softwares e ferramentas digitais pelo empregado fora da jornada normal de trabalho não constitui tempo à disposição, regime de prontidão ou de sobreaviso, exceto se houver previsão em acordo individual ou coletivo.

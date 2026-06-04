@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAB RAG Evaluator - Renato</title>
+    <!-- Google Fonts Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones premium -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js para gráficos vetoriais interativos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS Customizado -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- SIDEBAR DE AÇÕES -->
+        <aside class="sidebar">
+            <div class="brand-logo">
+                <i class="fa-solid fa-scale-balanced logo-icon"></i>
+                <div class="brand-text">
+                    <h2>OAB RAG</h2>
+                    <span>Atividade 3 - Renato</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" id="btn-dashboard">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </button>
+                <button class="nav-btn" id="btn-questions">
+                    <i class="fa-solid fa-list-check"></i> Questões
+                </button>
+
+                <button class="nav-btn" id="btn-vectorization">
+                    <i class="fa-solid fa-square-share-nodes"></i> Vetorização
+                </button>
+                <button class="nav-btn" id="btn-models">
+                    <i class="fa-solid fa-robot"></i> Modelos
+                </button>
+                <button class="nav-btn" onclick="window.location.href='/logout'" style="margin-top: 12px; color: var(--red); background: rgba(244, 63, 94, 0.02); border: 1px solid rgba(244, 63, 94, 0.15);">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair (Logout)
+                </button>
+            </nav>
+
+            <div class="divider"></div>
+
+            <div class="actions-section">
+                <h3>Ações de Controle</h3>
+                <button class="action-btn" id="btn-action-setup">
+                    <i class="fa-solid fa-database"></i> Inicializar Banco
+                </button>
+                <button class="action-btn" id="btn-action-ingest">
+                    <i class="fa-solid fa-file-pdf"></i> Indexar RAG (Chroma)
+                </button>
+                <button class="action-btn primary-glow" id="btn-action-run">
+                    <i class="fa-solid fa-play"></i> Rodar Pipeline RAG
+                </button>
+                <button class="action-btn" id="btn-action-export">
+                    <i class="fa-solid fa-file-export"></i> Exportar SQL Backup
+                </button>
+                <button class="action-btn danger-glow" id="btn-action-delete-all">
+                    <i class="fa-solid fa-trash-can"></i> Excluir Resultados
+                </button>
+                <button class="action-btn success-glow" id="btn-action-consolidated-pdf">
+                    <i class="fa-solid fa-file-pdf"></i> Relatório Consolidado
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span class="status-label">Servidor Local Conectado</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="main-content">
+            
+            
+
+            <!-- TELA 1: DASHBOARD -->
+            <section class="content-section" id="section-dashboard">
+                <div class="header-banner">
+                    <div class="banner-text">
+                        <h1>Avaliação de Impacto de RAG e Resolução Temporal</h1>
+                        <p>Análise empírica de evolução fática com modelo Juiz em exames da OAB</p>
+                    </div>
+                </div>
+
+                <!-- CARDS DE MÉTRICAS -->
+                <div class="metrics-grid">
+                    <div class="metric-card glass">
+                        <div class="metric-header">
+                            <span>Aproveitamento Múltipla Escolha</span>
+                            <i class="fa-solid fa-circle-check text-green"></i>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-comparison">
+                                <div class="metric-val red-glow">
+                                    <small>Sem RAG</small>
+                                    <h2 id="txt-fechadas-sem">--</h2>
+                                </div>
+                                <div class="arrow-indicator"><i class="fa-solid fa-angles-right"></i></div>
+                                <div class="metric-val green-glow">
+                                    <small>Com RAG</small>
+                                    <h2 id="txt-fechadas-com">--</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card glass">
+                        <div class="metric-header">
+                            <span>Aproveitamento Questões Abertas</span>
+                            <i class="fa-solid fa-pen-nib text-blue"></i>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-comparison">
+                                <div class="metric-val red-glow">
+                                    <small>Sem RAG</small>
+                                    <h2 id="txt-abertas-sem">--</h2>
+                                </div>
+                                <div class="arrow-indicator"><i class="fa-solid fa-angles-right"></i></div>
+                                <div class="metric-val green-glow">
+                                    <small>Com RAG</small>
+                                    <h2 id="txt-abertas-com">--</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card glass">
+                        <div class="metric-header">
+                            <span>Total de Questões Avaliadas</span>
+                            <i class="fa-solid fa-list-ol text-purple"></i>
+                        </div>
+                        <div class="metric-body text-center flex-center">
+                            <h1 id="txt-total-questions" class="total-big">--</h1>
+                            <p class="subtitle" id="txt-question-breakdown">--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEÇÃO DE INTEGRANTES DA EQUIPE -->
+                <div class="team-grid-section">
+                    <h3>Painel de Candidatos & Relatórios Individuais</h3>
+                    <div class="team-grid">
+                        <!-- Poliana Card -->
+                        <div class="candidate-card glass" data-candidate="Poliana">
+                            <div class="candidate-header">
+                                <div class="candidate-avatar">P</div>
+                                <div class="candidate-info">
+                                    <h4>Poliana</h4>
+                                    <span class="candidate-range">Abertas (01-10) | Múl (001-106)</span>
+                                </div>
+                            </div>
+                            <div class="candidate-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Status:</span>
+                                    <span class="badge badge-pending status-badge">Pendente</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Modelo:</span>
+                                    <span class="model-badge">N/A</span>
+                                </div>
+                            </div>
+                            <div class="candidate-actions">
+                                <button class="cand-btn run-btn" onclick="openRunModal('Poliana')" title="Rodar Pipeline para Poliana">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <button class="cand-btn reset-btn" onclick="deleteCandidateResults('Poliana')" title="Excluir Avaliações de Poliana">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                                <button class="cand-btn pdf-btn" onclick="downloadPdf('Poliana')" title="Baixar Relatório PDF de Poliana" disabled>
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Thomas Card -->
+                        <div class="candidate-card glass" data-candidate="Thomas">
+                            <div class="candidate-header">
+                                <div class="candidate-avatar">T</div>
+                                <div class="candidate-info">
+                                    <h4>Thomas</h4>
+                                    <span class="candidate-range">Abertas (11-20) | Múl (107-212)</span>
+                                </div>
+                            </div>
+                            <div class="candidate-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Status:</span>
+                                    <span class="badge badge-pending status-badge">Pendente</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Modelo:</span>
+                                    <span class="model-badge">N/A</span>
+                                </div>
+                            </div>
+                            <div class="candidate-actions">
+                                <button class="cand-btn run-btn" onclick="openRunModal('Thomas')" title="Rodar Pipeline para Thomas">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <button class="cand-btn reset-btn" onclick="deleteCandidateResults('Thomas')" title="Excluir Avaliações de Thomas">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                                <button class="cand-btn pdf-btn" onclick="downloadPdf('Thomas')" title="Baixar Relatório PDF de Thomas" disabled>
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Renato Card -->
+                        <div class="candidate-card glass" data-candidate="Renato">
+                            <div class="candidate-header">
+                                <div class="candidate-avatar">R</div>
+                                <div class="candidate-info">
+                                    <h4>Renato</h4>
+                                    <span class="candidate-range">Abertas (21-30) | Múl (213-318)</span>
+                                </div>
+                            </div>
+                            <div class="candidate-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Status:</span>
+                                    <span class="badge badge-pending status-badge">Pendente</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Modelo:</span>
+                                    <span class="model-badge">N/A</span>
+                                </div>
+                            </div>
+                            <div class="candidate-actions">
+                                <button class="cand-btn run-btn" onclick="openRunModal('Renato')" title="Rodar Pipeline para Renato">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <button class="cand-btn reset-btn" onclick="deleteCandidateResults('Renato')" title="Excluir Avaliações de Renato">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                                <button class="cand-btn pdf-btn" onclick="downloadPdf('Renato')" title="Baixar Relatório PDF de Renato" disabled>
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Eduardo Card -->
+                        <div class="candidate-card glass" data-candidate="Eduardo">
+                            <div class="candidate-header">
+                                <div class="candidate-avatar">E</div>
+                                <div class="candidate-info">
+                                    <h4>Eduardo</h4>
+                                    <span class="candidate-range">Abertas (31-40) | Múl (319-424)</span>
+                                </div>
+                            </div>
+                            <div class="candidate-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Status:</span>
+                                    <span class="badge badge-pending status-badge">Pendente</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Modelo:</span>
+                                    <span class="model-badge">N/A</span>
+                                </div>
+                            </div>
+                            <div class="candidate-actions">
+                                <button class="cand-btn run-btn" onclick="openRunModal('Eduardo')" title="Rodar Pipeline para Eduardo">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <button class="cand-btn reset-btn" onclick="deleteCandidateResults('Eduardo')" title="Excluir Avaliações de Eduardo">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                                <button class="cand-btn pdf-btn" onclick="downloadPdf('Eduardo')" title="Baixar Relatório PDF de Eduardo" disabled>
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Helena Card -->
+                        <div class="candidate-card glass" data-candidate="Helena">
+                            <div class="candidate-header">
+                                <div class="candidate-avatar">H</div>
+                                <div class="candidate-info">
+                                    <h4>Helena</h4>
+                                    <span class="candidate-range">Abertas (41-50) | Múl (425-530)</span>
+                                </div>
+                            </div>
+                            <div class="candidate-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Status:</span>
+                                    <span class="badge badge-pending status-badge">Pendente</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Modelo:</span>
+                                    <span class="model-badge">N/A</span>
+                                </div>
+                            </div>
+                            <div class="candidate-actions">
+                                <button class="cand-btn run-btn" onclick="openRunModal('Helena')" title="Rodar Pipeline para Helena">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <button class="cand-btn reset-btn" onclick="deleteCandidateResults('Helena')" title="Excluir Avaliações de Helena">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                                <button class="cand-btn pdf-btn" onclick="downloadPdf('Helena')" title="Baixar Relatório PDF de Helena" disabled>
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Rafael Card -->
+                        <div class="candidate-card glass" data-candidate="Rafael">
+                            <div class="candidate-header">
+                                <div class="candidate-avatar">R</div>
+                                <div class="candidate-info">
+                                    <h4>Rafael</h4>
+                                    <span class="candidate-range">Abertas (51-60) | Múl (531-636)</span>
+                                </div>
+                            </div>
+                            <div class="candidate-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Status:</span>
+                                    <span class="badge badge-pending status-badge">Pendente</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Modelo:</span>
+                                    <span class="model-badge">N/A</span>
+                                </div>
+                            </div>
+                            <div class="candidate-actions">
+                                <button class="cand-btn run-btn" onclick="openRunModal('Rafael')" title="Rodar Pipeline para Rafael">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <button class="cand-btn reset-btn" onclick="deleteCandidateResults('Rafael')" title="Excluir Avaliações de Rafael">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                                <button class="cand-btn pdf-btn" onclick="downloadPdf('Rafael')" title="Baixar Relatório PDF de Rafael" disabled>
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Wilson Card -->
+                        <div class="candidate-card glass" data-candidate="Wilson">
+                            <div class="candidate-header">
+                                <div class="candidate-avatar">W</div>
+                                <div class="candidate-info">
+                                    <h4>Wilson</h4>
+                                    <span class="candidate-range">Abertas (61-70) | Múl (637-738)</span>
+                                </div>
+                            </div>
+                            <div class="candidate-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Status:</span>
+                                    <span class="badge badge-pending status-badge">Pendente</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Modelo:</span>
+                                    <span class="model-badge">N/A</span>
+                                </div>
+                            </div>
+                            <div class="candidate-actions">
+                                <button class="cand-btn run-btn" onclick="openRunModal('Wilson')" title="Rodar Pipeline para Wilson">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <button class="cand-btn reset-btn" onclick="deleteCandidateResults('Wilson')" title="Excluir Avaliações de Wilson">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                                <button class="cand-btn pdf-btn" onclick="downloadPdf('Wilson')" title="Baixar Relatório PDF de Wilson" disabled>
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GRÁFICOS E COMPARAÇÃO POR MATÉRIA -->
+                <div class="dashboard-charts-row">
+                    <div class="chart-card glass">
+                        <h3>Desempenho Comparativo por Matéria Jurídica (%)</h3>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="categories-list-card glass">
+                        <h3>Detalhamento por Matéria</h3>
+                        <div class="category-table-wrapper">
+                            <table class="premium-table">
+                                <thead>
+                                    <tr>
+                                        <th>Matéria</th>
+                                        <th>Questões</th>
+                                        <th>Sem RAG</th>
+                                        <th>Com RAG</th>
+                                        <th>Evolução</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-categories-body">
+                                    <tr>
+                                        <td colspan="5" class="text-center">Aguardando dados estatísticos...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TELA 2: LISTA DE QUESTÕES EXPLORER -->
+            <section class="content-section d-none" id="section-questions">
+                <div class="section-header">
+                    <h2>Explorador de Questões da OAB</h2>
+                    <div class="filters-row">
+                        <input type="text" id="search-input" placeholder="Pesquisar enunciados ou IDs...">
+                        <select id="filter-candidate">
+                            <option value="all">Todos os candidatos</option>
+                            <option value="Poliana">Poliana</option>
+                            <option value="Thomas">Thomas</option>
+                            <option value="Renato">Renato</option>
+                            <option value="Eduardo">Eduardo</option>
+                            <option value="Helena">Helena</option>
+                            <option value="Rafael">Rafael</option>
+                            <option value="Wilson">Wilson</option>
+                        </select>
+                        <select id="filter-type">
+                            <option value="all">Todos os tipos</option>
+                            <option value="multipla_escolha">Múltipla Escolha</option>
+                            <option value="aberta">Discursiva</option>
+                        </select>
+                        <select id="filter-category">
+                            <option value="all">Todas as matérias</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- GRID DE QUESTÕES -->
+                <div class="questions-grid" id="questions-grid-container">
+                    <!-- Cards de Questões serão inseridos dinamicamente pelo JS -->
+                </div>
+            </section>
+
+            <!-- TELA 3: VETORIZAÇÃO DE LEGISLAÇÕES -->
+            <section class="content-section d-none" id="section-vectorization">
+                <div class="header-banner">
+                    <div class="banner-text">
+                        <h1>Vetorização de Legislações do Exame da OAB</h1>
+                        <p>Indexação vetorial offline de leis e regulamentos usando embeddings locais do SentenceTransformers</p>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD DE VETORIZAÇÃO (MÉTRICAS) -->
+                <div class="metrics-grid">
+                    <div class="metric-card glass">
+                        <div class="metric-header">
+                            <span>Legislações Disponíveis</span>
+                            <i class="fa-solid fa-file-shield text-blue"></i>
+                        </div>
+                        <div class="metric-body text-center flex-center" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <h1 id="txt-vec-total-docs" class="total-big">0</h1>
+                            <p class="subtitle">Documentos de Legislação localizados</p>
+                        </div>
+                    </div>
+
+                    <div class="metric-card glass">
+                        <div class="metric-header">
+                            <span>Total de Chunks Indexados</span>
+                            <i class="fa-solid fa-cubes text-purple"></i>
+                        </div>
+                        <div class="metric-body text-center flex-center" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <h1 id="txt-vec-total-chunks" class="total-big">0</h1>
+                            <p class="subtitle">Fragmentos de texto no ChromaDB</p>
+                        </div>
+                    </div>
+
+                    <div class="metric-card glass">
+                        <div class="metric-header">
+                            <span>Espaço Total em Disco</span>
+                            <i class="fa-solid fa-hard-drive text-green"></i>
+                        </div>
+                        <div class="metric-body text-center flex-center" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <h1 id="txt-vec-total-size" class="total-big">0 MB</h1>
+                            <p class="subtitle">Tamanho acumulado dos PDFs/TXTs</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTROLE E TABELA DE LEIS -->
+                <div class="categories-list-card glass" style="width: 100%; margin-bottom: 32px;">
+                    <div class="section-header" style="margin-bottom: 16px;">
+                        <h3>Lista de Leis & Status de Embeddings</h3>
+                        <div class="filters-row">
+                            <input type="text" id="search-vec-input" placeholder="Pesquisar lei ou matéria...">
+                            <select id="filter-vec-status">
+                                <option value="all">Todos os Status</option>
+                                <option value="Vetorizado">Vetorizado</option>
+                                <option value="Não Vetorizado">Não Vetorizado</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="category-table-wrapper" style="max-height: 500px;">
+                        <table class="premium-table">
+                            <thead>
+                                <tr>
+                                    <th>Legislação</th>
+                                    <th>Área do Direito</th>
+                                    <th>Tamanho do Arquivo</th>
+                                    <th>Vetorizado em X Partes</th>
+                                    <th>Status Vetorizado</th>
+                                    <th class="text-center">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-vectorization-body">
+                                <tr>
+                                    <td colspan="6" class="text-center">Carregando legislações...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- TELA 5: GERENCIAMENTO DE MODELOS -->
+            <section class="content-section d-none" id="section-models">
+                <div class="header-banner">
+                    <div class="banner-text">
+                        <h1>Configuração de Modelos de LLM & APIs</h1>
+                        <p>Configure credenciais de APIs (OpenAI, Azure, Groq, local, etc.) e valide o status (UP/DOWN) dos 21 modelos em tempo real</p>
+                    </div>
+                </div>
+
+                <div class="section-header" style="margin-top: 24px; margin-bottom: 16px;">
+                    <h3>Catálogo de Modelos</h3>
+                    <div class="filters-row">
+                        <input type="text" id="search-model-input" placeholder="Pesquisar modelo...">
+                        <select id="filter-model-provider">
+                            <option value="all">Todos os Provedores</option>
+                            <option value="gpt">GPT / OpenAI</option>
+                            <option value="claude">Claude / Anthropic</option>
+                            <option value="gemini">Gemini / Google</option>
+                            <option value="llama">Llama / Meta</option>
+                            <option value="qwen">Qwen / Alibaba</option>
+                            <option value="other">Outros</option>
+                        </select>
+                        <select id="filter-model-status">
+                            <option value="all">Todos os Status</option>
+                            <option value="UP">UP</option>
+                            <option value="DOWN">DOWN</option>
+                            <option value="Pendente">PENDENTE</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- GRADE DE MODELOS -->
+                <div class="models-grid" id="models-grid-container">
+                    <!-- Inserido dinamicamente via Javascript -->
+                </div>
+            </section>
+        </main>
+        
+        <!-- PAINEL SLIDE-OVER DE COMPARAÇÃO LADO A LADO (MODAL PREMIUM) -->
+        <div class="slide-panel-overlay d-none" id="panel-overlay">
+            <div class="slide-panel glass" style="width: 92%; max-width: 1400px;">
+                <div class="panel-header">
+                    <span id="panel-q-category" class="badge">Direito Penal</span>
+                    <h2 id="panel-q-id">ID da Questão</h2>
+                    <div class="panel-controls">
+                        <div class="panel-navigation">
+                            <button class="nav-arrow-btn" id="btn-prev-question" title="Questão Anterior">
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                            <button class="nav-arrow-btn" id="btn-next-question" title="Próxima Questão">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        <button class="close-btn" id="btn-close-panel"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <!-- ENUNCIADO COMPLETO -->
+                    <div class="panel-section glass-dark enunciado-box">
+                        <h3><i class="fa-solid fa-align-left"></i> Enunciado da Questão</h3>
+                        <p id="panel-q-statement">...</p>
+                        
+                        <!-- Opções estruturadas se for múltipla escolha -->
+                        <div id="panel-q-choices-container" class="choices-list d-none">
+                            <!-- Inseridas dinamicamente -->
+                        </div>
+                    </div>
+
+                    <!-- LADO A LADO DE COMPARAÇÃO -->
+                    <div class="comparison-container">
+                        <!-- COLUNA SEM RAG -->
+                        <div class="column-sem glass-dark">
+                            <div class="column-header red-header">
+                                <span>SEM RAG (Conhecimento Estático)</span>
+                                <div class="column-grade" id="grade-sem">--</div>
+                            </div>
+                            <div class="column-body">
+                                <h4><i class="fa-solid fa-reply"></i> Resposta do Modelo</h4>
+                                <div class="response-text" id="resp-sem-text">...</div>
+                                
+                                <div class="divider-short"></div>
+                                
+                                <h4><i class="fa-solid fa-scale-balanced"></i> Avaliação do Juiz (CoT)</h4>
+                                <div class="cot-text" id="cot-sem-text">...</div>
+                            </div>
+                        </div>
+
+                        <!-- COLUNA COM RAG -->
+                        <div class="column-com glass-dark">
+                            <div class="column-header green-header">
+                                <span>COM RAG (Base de Conhecimento)</span>
+                                <div class="column-grade" id="grade-com">--</div>
+                            </div>
+                            <div class="column-body">
+                                <!-- CONTEXTOS RECUPERADOS -->
+                                <div class="retrieved-contexts-box">
+                                    <h4><i class="fa-solid fa-brain text-green"></i> Fragmentos Recuperados pelo RAG</h4>
+                                    <div class="contexts-list" id="retrieved-chunks-list">
+                                        <div class="context-item">Nenhum contexto recuperado ainda.</div>
+                                    </div>
+                                </div>
+
+                                <div class="divider-short"></div>
+
+                                <h4><i class="fa-solid fa-reply text-green"></i> Resposta do Modelo</h4>
+                                <div class="response-text" id="resp-com-text">...</div>
+                                
+                                <div class="divider-short"></div>
+                                
+                                <h4><i class="fa-solid fa-scale-balanced text-green"></i> Avaliação do Juiz (CoT)</h4>
+                                <div class="cot-text" id="cot-com-text">...</div>
+                            </div>
+                        </div>
+
+                        <!-- COLUNA MODELO UTILIZADO -->
+                        <div class="column-model glass-dark">
+                            <div class="column-header blue-header">
+                                <span>Modelo Utilizado</span>
+                                <div class="column-grade" id="grade-model"><i class="fa-solid fa-robot" style="font-size:16px;"></i></div>
+                            </div>
+                            <div class="column-body">
+                                <!-- INFO DO MODELO -->
+                                <div class="model-info-card" id="model-info-container">
+                                    <div class="model-info-placeholder">
+                                        <i class="fa-solid fa-circle-info" style="font-size:32px; color: var(--blue); margin-bottom: 12px;"></i>
+                                        <p>Aguardando execução do pipeline para carregar informações do modelo.</p>
+                                    </div>
+                                </div>
+
+                                <div class="divider-short"></div>
+
+                                <h4><i class="fa-solid fa-chart-simple text-blue"></i> Comparativo de Notas</h4>
+                                <div class="scores-comparison-box" id="scores-comparison-box">
+                                    <div class="score-row">
+                                        <span class="score-label"><i class="fa-solid fa-circle" style="color:var(--red); font-size:8px;"></i> Sem RAG</span>
+                                        <span class="score-val" id="score-sem-display">--</span>
+                                    </div>
+                                    <div class="score-row">
+                                        <span class="score-label"><i class="fa-solid fa-circle" style="color:var(--green); font-size:8px;"></i> Com RAG</span>
+                                        <span class="score-val" id="score-com-display">--</span>
+                                    </div>
+                                    <div class="score-row score-row-delta">
+                                        <span class="score-label"><i class="fa-solid fa-up-long" style="color:var(--blue); font-size:8px;"></i> Evolução (Δ)</span>
+                                        <span class="score-val" id="score-delta-display">--</span>
+                                    </div>
+                                </div>
+
+                                <div class="divider-short"></div>
+
+                                <h4><i class="fa-solid fa-tags text-blue"></i> Candidato & Status</h4>
+                                <div class="candidate-status-box">
+                                    <div class="cand-status-row">
+                                        <span class="cand-status-label">Candidato:</span>
+                                        <span class="cand-status-val" id="info-candidato">--</span>
+                                    </div>
+                                    <div class="cand-status-row">
+                                        <span class="cand-status-label">Tipo:</span>
+                                        <span class="cand-status-val" id="info-tipo">--</span>
+                                    </div>
+                                    <div class="cand-status-row">
+                                        <span class="cand-status-label">Status:</span>
+                                        <span class="cand-status-val" id="info-status">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL PREMIUM DESLIZANTE PARA CONFIGURAÇÃO DE CREDENCIAIS DE API POR MODELO -->
+        <div class="modal-overlay d-none" id="modal-model-config">
+            <div class="modal-box glass">
+                <div class="modal-header">
+                    <h3 id="modal-model-title">Configurar Modelo</h3>
+                    <button class="close-btn" id="btn-close-modal-config"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-model-config">
+                        <input type="hidden" id="config-model-id">
+                        
+                        <div class="form-group">
+                            <label for="config-model-name">Nome do Modelo:</label>
+                            <input type="text" id="config-model-name" class="premium-input" disabled>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="config-api-key">Chave de API (API Key):</label>
+                            <input type="password" id="config-api-key" class="premium-input" placeholder="Insira sua API Key...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="config-api-base">Base URL / Endpoint:</label>
+                            <input type="text" id="config-api-base" class="premium-input" placeholder="Ex: https://api.groq.com/openai/v1 ou Endpoint do Azure...">
+                            <small class="form-help">Deixe em branco para usar o endpoint padrão da OpenAI.</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="config-deployment">Deployment Name / Nome do Modelo:</label>
+                            <input type="text" id="config-deployment" class="premium-input" placeholder="Ex: llama3-8b-8192 ou gpt-4o-mini...">
+                            <small class="form-help">Nome de registro ou implantação do modelo no serviço.</small>
+                        </div>
+
+                        <div class="validation-status-box glass-dark d-none" id="validation-feedback">
+                            <div class="feedback-header">
+                                <span class="feedback-badge badge-pending">Validando...</span>
+                            </div>
+                            <p class="feedback-msg">Aguarde, testando conexão...</p>
+                        </div>
+
+                        <button type="submit" class="premium-btn primary-glow w-100" id="btn-save-model-config">
+                            <i class="fa-solid fa-circle-check"></i> Testar & Salvar Configuração
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL DE EXECUÇÃO DO PIPELINE RAG -->
+        <div class="modal-overlay d-none" id="modal-run-pipeline">
+            <div class="modal-box glass">
+                <div class="modal-header">
+                    <h3>Rodar Pipeline RAG</h3>
+                    <button class="close-btn" id="btn-close-modal-run"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-run-pipeline">
+                        <div class="form-group">
+                            <label for="run-select-candidate">Selecione o Integrante:</label>
+                            <select id="run-select-candidate" class="premium-select">
+                                <option value="all">Todos os Candidatos (Completo)</option>
+                                <option value="Poliana">Poliana: Abertas (01-10) | Múltipla Escolha (001-106)</option>
+                                <option value="Thomas">Thomas: Abertas (11-20) | Múltipla Escolha (107-212)</option>
+                                <option value="Renato">Renato: Abertas (21-30) | Múltipla Escolha (213-318)</option>
+                                <option value="Eduardo">Eduardo: Abertas (31-40) | Múltipla Escolha (319-424)</option>
+                                <option value="Helena">Helena: Abertas (41-50) | Múltipla Escolha (425-530)</option>
+                                <option value="Rafael">Rafael: Abertas (51-60) | Múltipla Escolha (531-636)</option>
+                                <option value="Wilson">Wilson: Abertas (61-70) | Múltipla Escolha (637-738)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="run-select-model">Selecione o Modelo de LLM:</label>
+                            <select id="run-select-model" class="premium-select">
+                                <option value="">Carregando modelos...</option>
+                            </select>
+                            <small class="form-help">Nota: O modelo deve possuir status 'UP' ou usar o fallback padrão.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="run-limit-questions">Limitar número de questões (opcional):</label>
+                            <input type="number" id="run-limit-questions" class="premium-input" placeholder="Ex: 5 para testes rápidos">
+                            <small class="form-help">Deixe vazio para processar todo o subconjunto do candidato.</small>
+                        </div>
+
+                        <button type="submit" class="premium-btn primary-glow w-100" id="btn-submit-run-pipeline">
+                            <i class="fa-solid fa-play"></i> Iniciar Processamento Assíncrono
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOTIFICAÇÕES TOAST -->
+        <div class="toast-container" id="toast-container"></div>
+
+        <!-- ACIONADOR DE LOADING GLOBAL -->
+        <div class="global-loader-overlay d-none" id="global-loader">
+            <div class="loader-box glass">
+                <div class="spinner"></div>
+                <h3 id="txt-loader-title">Processando...</h3>
+                <p id="txt-loader-desc">Aguarde, a operação está rodando localmente.</p>
+            </div>
+        </div>
+
+        <!-- MODAL DE CONFIRMAÇÃO DE SENHA PARA EXCLUSÃO -->
+        <div class="global-loader-overlay d-none" id="modal-delete-password" style="z-index:9999;">
+            <div class="loader-box glass" style="max-width:420px;width:90%;padding:2rem 2.5rem;text-align:left;">
+                <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem;">
+                    <span style="font-size:1.8rem;">🔒</span>
+                    <div>
+                        <h3 style="margin:0;color:#ff4d6d;font-size:1.1rem;">Ação Restrita</h3>
+                        <p style="margin:0;font-size:0.8rem;color:#aaa;" id="modal-delete-desc">Esta ação é irreversível.</p>
+                    </div>
+                </div>
+                <p style="font-size:0.88rem;color:#ccc;margin-bottom:1rem;">
+                    Digite a senha de administrador para confirmar a exclusão:
+                </p>
+                <div style="position:relative;margin-bottom:0.5rem;">
+                    <input type="password" id="input-delete-password"
+                        placeholder="Senha de administrador"
+                        style="width:100%;padding:0.7rem 2.5rem 0.7rem 1rem;border-radius:8px;
+                               border:1.5px solid #444;background:#1a1a2e;color:#fff;
+                               font-size:0.95rem;outline:none;box-sizing:border-box;
+                               transition:border-color 0.2s;"
+                        autocomplete="new-password"
+                    />
+                    <span id="toggle-pw-vis" onclick="togglePwVis()" title="Mostrar/ocultar"
+                        style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);
+                               cursor:pointer;font-size:1rem;color:#888;user-select:none;">👁</span>
+                </div>
+                <p id="modal-delete-error" style="color:#ff4d6d;font-size:0.8rem;min-height:1.1rem;margin:0.25rem 0 1rem 0;display:none;">
+                    Senha incorreta. Tente novamente.
+                </p>
+                <div style="display:flex;gap:0.75rem;">
+                    <button onclick="confirmDeleteWithPassword()"
+                        style="flex:1;padding:0.65rem 1rem;border-radius:8px;border:none;
+                               background:linear-gradient(135deg,#ff4d6d,#c0392b);color:#fff;
+                               font-weight:600;font-size:0.9rem;cursor:pointer;transition:opacity 0.2s;"
+                        onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                        <i class="fa-solid fa-trash-can"></i> Confirmar Exclusão
+                    </button>
+                    <button onclick="cancelDeleteModal()"
+                        style="flex:1;padding:0.65rem 1rem;border-radius:8px;
+                               border:1.5px solid #555;background:transparent;color:#ccc;
+                               font-weight:600;font-size:0.9rem;cursor:pointer;transition:opacity 0.2s;"
+                        onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BANNER DE PROGRESSO FIXO — PERSISTE EM TODAS AS ABAS -->
+    <div class="async-progress-banner d-none" id="progress-banner">
+        <div class="progress-info">
+            <span class="progress-spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+            <div class="progress-texts">
+                <span class="progress-title" id="progress-banner-title">Processando Pipeline RAG...</span>
+                <span class="progress-detail" id="progress-banner-detail">Aguarde, carregando...</span>
+            </div>
+            <span class="progress-pct" id="progress-banner-pct">0%</span>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-banner-bar" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <!-- JS Principal -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

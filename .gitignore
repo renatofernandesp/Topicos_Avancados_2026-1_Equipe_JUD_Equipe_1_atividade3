@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.toast
+.pytest_cache/
+.coverage
+htmlcov/
+.astropy
+*.log
+
+# Environments
+.env
+.env.test
+
+# Virtualenv
+.venv/
+venv/
+ENV/
+
+# Project Specific
+Atividade_3/.env
+Atividade_3/chroma_db/
+Atividade_3/oab_atividade3.db
+Atividade_3/oab_database_backup.sql.bak
+
+# Scripts auxiliares/de depuração que podem conter credenciais (NÃO versionar)
+Atividade_3/fix_server*.py
+Atividade_3/debug_and_run.py
+Atividade_3/_*.py
+
+# Temp / Lock files
+~$*
+.DS_Store
+Thumbs.db

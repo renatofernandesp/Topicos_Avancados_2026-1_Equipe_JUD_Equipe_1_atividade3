@@ -1,0 +1,14 @@
+openai>=1.0.0
+chromadb>=0.4.0
+sentence-transformers>=2.2.0
+# numpy<2.0.0 necessario: servidor sem suporte a X86_V2 (AVX/SSE4)
+numpy>=1.24.0,<2.0.0
+pandas>=2.0.0,<3.0.0
+pyarrow>=10.0.0
+matplotlib>=3.7.0
+scipy>=1.10.0
+pypdf>=3.0.0
+python-dotenv>=1.0.0
+flask>=3.0.0
+fpdf2>=2.7.0
+gunicorn>=21.0.0
