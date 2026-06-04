@@ -41,6 +41,7 @@ Atividade_3/backups/
 Atividade_3/fix_server*.py
 Atividade_3/debug_and_run.py
 Atividade_3/_*.py
+Atividade_3/_*.txt
 
 # Scripts de deploy/conexão ao servidor (contêm credenciais SSH - NUNCA versionar)
 Atividade_3/deploy*.py
@@ -57,6 +58,8 @@ Atividade_3/redirect_to_80.py
 Atividade_3/final_fix.py
 Atividade_3/diagnostico.ps1
 Atividade_3/gerar_video_ppt.py
+Atividade_3/check_eval_status.py
+Atividade_3/test_api.py
 
 # Temp / Lock files
 ~$*
