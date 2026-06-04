@@ -42,6 +42,22 @@ Atividade_3/fix_server*.py
 Atividade_3/debug_and_run.py
 Atividade_3/_*.py
 
+# Scripts de deploy/conexão ao servidor (contêm credenciais SSH - NUNCA versionar)
+Atividade_3/deploy*.py
+Atividade_3/deploy*.bat
+Atividade_3/sync_*.py
+Atividade_3/*_remote*.py
+Atividade_3/check_remote*.py
+Atividade_3/check_state.py
+Atividade_3/check_and_restart.py
+Atividade_3/kill_old_service.py
+Atividade_3/start_gunicorn.py
+Atividade_3/boost_workers.py
+Atividade_3/redirect_to_80.py
+Atividade_3/final_fix.py
+Atividade_3/diagnostico.ps1
+Atividade_3/gerar_video_ppt.py
+
 # Temp / Lock files
 ~$*
 .DS_Store
