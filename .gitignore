@@ -32,6 +32,8 @@ Atividade_3/oab_atividade3.db
 Atividade_3/oab_database_backup.sql.bak
 
 # Backups do banco (contêm credenciais reais - NUNCA versionar)
+# O dump bruto tem api_key em texto plano; só a versão .sanitized.sql vai ao repo.
+Atividade_3/oab_database_backup.sql
 Atividade_3/backups/
 *.db
 

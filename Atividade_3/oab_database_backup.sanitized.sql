@@ -59,6 +59,28 @@ CREATE TABLE modelos (
         deployment_name TEXT,
         status_model TEXT DEFAULT 'Pendente'
     );
+INSERT INTO "modelos" VALUES(1,'Llama-3.1-8b-instant','3.1','temperature:0.1','REDACTED_API_KEY',NULL,NULL,'Pendente');
+INSERT INTO "modelos" VALUES(2,'Llama-3.3-70b-versatile','3.3','temperature:0.1','REDACTED_API_KEY','','','Pendente');
+INSERT INTO "modelos" VALUES(3,'Llama-4-scout-17b-16e-instruct','4','temperature:0.1','REDACTED_API_KEY',NULL,NULL,'Pendente');
+INSERT INTO "modelos" VALUES(4,'Gemini-3.1-flash-lite-preview','3.1','temperature:0.1','REDACTED_API_KEY','REDACTED_API_BASE','gemini-3.1-flash-lite-preview','DOWN');
+INSERT INTO "modelos" VALUES(5,'Llama-3.3-70B-Groq','3.3','N/A','REDACTED_API_KEY','REDACTED_API_BASE','llama-3.3-70b-versatile','UP');
+INSERT INTO "modelos" VALUES(6,'Llama-3.1-8B-Groq','3.1','N/A','REDACTED_API_KEY','REDACTED_API_BASE','llama-3.1-8b-instant','UP');
+INSERT INTO "modelos" VALUES(7,'Qwen-2.5-7B-Qwen','2.5','N/A','REDACTED_API_KEY','REDACTED_API_BASE','https://api-inference.huggingface.co/v1/chat/completions','UP');
+INSERT INTO "modelos" VALUES(8,'GPT-4o Mini','4','temperature:1.0','REDACTED_API_KEY','REDACTED_API_BASE','gpt-4o-mini','UP');
+INSERT INTO "modelos" VALUES(9,'GPT-5.4 Nano','5.4','temperature:1.0','REDACTED_API_KEY','REDACTED_API_BASE','gpt-5.4-nano','UP');
+INSERT INTO "modelos" VALUES(10,'GPT-5.4','5.4','N/A','REDACTED_API_KEY','REDACTED_API_BASE','gpt-5.4','UP');
+INSERT INTO "modelos" VALUES(11,'Gemini-3-flash','3','temperature:0.2','REDACTED_API_KEY','REDACTED_API_BASE','gemini-3-flash-preview','DOWN');
+INSERT INTO "modelos" VALUES(12,'Gemini-3.1-flash-lite','3.1','temperature:0.2','REDACTED_API_KEY','REDACTED_API_BASE','','DOWN');
+INSERT INTO "modelos" VALUES(13,'Gemini-3.1-pro','3.1','temperature:0.2','REDACTED_API_KEY','REDACTED_API_BASE','gemini-3.1-pro-preview','DOWN');
+INSERT INTO "modelos" VALUES(14,'Llama 4 Maverick 17B','4','N/A','REDACTED_API_KEY','REDACTED_API_BASE','Llama-4-Maverick-17B-128E-Instruct-FP8','UP');
+INSERT INTO "modelos" VALUES(15,'GPT 5.4 PRO','5.4','N/A','REDACTED_API_KEY','REDACTED_API_BASE','gpt-5.4','UP');
+INSERT INTO "modelos" VALUES(16,'Claude Sonnet 4.6','4.6','N/A','REDACTED_API_KEY','REDACTED_API_BASE','claude-sonnet-4-20250514','DOWN');
+INSERT INTO "modelos" VALUES(17,'Gemini modelo rápido','3','N/A','REDACTED_API_KEY',NULL,NULL,'Pendente');
+INSERT INTO "modelos" VALUES(18,'Gpt-oss-120b:free','v1','N/A','REDACTED_API_KEY',NULL,NULL,'Pendente');
+INSERT INTO "modelos" VALUES(19,'GPT-4.1 Nano','4.1','N/A','REDACTED_API_KEY','REDACTED_API_BASE','gpt-4.1-nano','UP');
+INSERT INTO "modelos" VALUES(20,'GPT-5 Nano','5','N/A','REDACTED_API_KEY','REDACTED_API_BASE','gpt-5-nano','UP');
+INSERT INTO "modelos" VALUES(21,'Gemini-3.1-pro-preview','3.1','temperature:0.2','REDACTED_API_KEY',NULL,NULL,'Pendente');
+INSERT INTO "modelos" VALUES(22,'Claude-sonnet-4-20250514','4','N/A','REDACTED_API_KEY',NULL,NULL,'Pendente');
 CREATE TABLE questoes (
         question_id TEXT PRIMARY KEY,
         category TEXT,
@@ -15862,26 +15884,4 @@ Fundamentação: De acordo com o entendimento jurídico, para que haja responsab
 [Análise de Impacto RAG]: O RAG ajudou a reforçar a argumentação do candidato, proporcionando uma fundamentação mais robusta e detalhada, o que pode ter contribuído para uma melhor compreensão do raciocínio jurídico, sem trazer ruído ou confusão.','GPT-4.1 Nano','Concluido');
 DELETE FROM "sqlite_sequence";
 INSERT INTO "sqlite_sequence" VALUES('modelos',22);
-INSERT INTO "modelos" VALUES(1,'Llama-3.1-8b-instant','3.1','temperature:0.1',NULL,NULL,NULL,'Pendente');
-INSERT INTO "modelos" VALUES(2,'Llama-3.3-70b-versatile','3.3','temperature:0.1','','','','Pendente');
-INSERT INTO "modelos" VALUES(3,'Llama-4-scout-17b-16e-instruct','4','temperature:0.1',NULL,NULL,NULL,'Pendente');
-INSERT INTO "modelos" VALUES(4,'Gemini-3.1-flash-lite-preview','3.1','temperature:0.1','REDACTED','REDACTED','gemini-3.1-flash-lite-preview','DOWN');
-INSERT INTO "modelos" VALUES(5,'Llama-3.3-70B-Groq','3.3','N/A','REDACTED','REDACTED','llama-3.3-70b-versatile','UP');
-INSERT INTO "modelos" VALUES(6,'Llama-3.1-8B-Groq','3.1','N/A','REDACTED','REDACTED','llama-3.1-8b-instant','UP');
-INSERT INTO "modelos" VALUES(7,'Qwen-2.5-7B-Qwen','2.5','N/A','REDACTED','REDACTED','https://api-inference.huggingface.co/v1/chat/completions','UP');
-INSERT INTO "modelos" VALUES(8,'GPT-4o Mini','4','temperature:1.0','REDACTED','REDACTED','gpt-4o-mini','UP');
-INSERT INTO "modelos" VALUES(9,'GPT-5.4 Nano','5.4','temperature:1.0','REDACTED','REDACTED','gpt-5.4-nano','UP');
-INSERT INTO "modelos" VALUES(10,'GPT-5.4','5.4','N/A','REDACTED','REDACTED','gpt-5.4','UP');
-INSERT INTO "modelos" VALUES(11,'Gemini-3-flash','3','temperature:0.2','REDACTED','REDACTED','gemini-3-flash-preview','DOWN');
-INSERT INTO "modelos" VALUES(12,'Gemini-3.1-flash-lite','3.1','temperature:0.2','REDACTED','REDACTED','','DOWN');
-INSERT INTO "modelos" VALUES(13,'Gemini-3.1-pro','3.1','temperature:0.2','REDACTED','REDACTED','gemini-3.1-pro-preview','DOWN');
-INSERT INTO "modelos" VALUES(14,'Llama 4 Maverick 17B','4','N/A','REDACTED','REDACTED','Llama-4-Maverick-17B-128E-Instruct-FP8','UP');
-INSERT INTO "modelos" VALUES(15,'GPT 5.4 PRO','5.4','N/A','REDACTED','REDACTED','gpt-5.4','UP');
-INSERT INTO "modelos" VALUES(16,'Claude Sonnet 4.6','4.6','N/A','REDACTED','REDACTED','claude-sonnet-4-20250514','DOWN');
-INSERT INTO "modelos" VALUES(17,'Gemini modelo rápido','3','N/A',NULL,NULL,NULL,'Pendente');
-INSERT INTO "modelos" VALUES(18,'Gpt-oss-120b:free','v1','N/A',NULL,NULL,NULL,'Pendente');
-INSERT INTO "modelos" VALUES(19,'GPT-4.1 Nano','4.1','N/A','REDACTED','REDACTED','gpt-4.1-nano','UP');
-INSERT INTO "modelos" VALUES(20,'GPT-5 Nano','5','N/A','REDACTED','REDACTED','gpt-5-nano','UP');
-INSERT INTO "modelos" VALUES(21,'Gemini-3.1-pro-preview','3.1','temperature:0.2',NULL,NULL,NULL,'Pendente');
-INSERT INTO "modelos" VALUES(22,'Claude-sonnet-4-20250514','4','N/A',NULL,NULL,NULL,'Pendente');
 COMMIT;
