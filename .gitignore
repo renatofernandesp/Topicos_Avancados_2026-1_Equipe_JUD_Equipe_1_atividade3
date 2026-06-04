@@ -31,6 +31,10 @@ Atividade_3/chroma_db/
 Atividade_3/oab_atividade3.db
 Atividade_3/oab_database_backup.sql.bak
 
+# Backups do banco (contêm credenciais reais - NUNCA versionar)
+Atividade_3/backups/
+*.db
+
 # Scripts auxiliares/de depuração que podem conter credenciais (NÃO versionar)
 Atividade_3/fix_server*.py
 Atividade_3/debug_and_run.py

@@ -1829,4 +1829,171 @@ body {
     animation: none;
 }
 
+/* ============================================================= */
+/* TOUR GUIADO                                                   */
+/* ============================================================= */
+.tour-fab {
+    position: fixed;
+    top: 20px;
+    right: 28px;
+    z-index: 1500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: var(--font-outfit);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    box-shadow: 0 6px 22px rgba(99, 102, 241, 0.45);
+    transition: var(--transition-smooth);
+}
+.tour-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(168, 85, 247, 0.6);
+}
+.tour-fab i { font-size: 0.95rem; }
+
+.tour-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    pointer-events: auto;
+}
+.tour-spotlight {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 14px;
+    box-shadow: 0 0 0 9999px rgba(5, 6, 12, 0.80),
+                0 0 0 3px rgba(168, 85, 247, 0.95),
+                0 0 26px rgba(168, 85, 247, 0.65);
+    transition: all 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+}
+.tour-spotlight.no-target {
+    box-shadow: 0 0 0 9999px rgba(5, 6, 12, 0.88);
+}
+
+.tour-popup {
+    position: fixed;
+    z-index: 2001;
+    width: 350px;
+    max-width: 92vw;
+    background: linear-gradient(160deg, rgba(26, 27, 38, 0.98), rgba(13, 14, 21, 0.98));
+    border: 1px solid rgba(168, 85, 247, 0.38);
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+    color: var(--text-main);
+    backdrop-filter: blur(12px);
+    animation: tourPop 0.3s ease;
+}
+@keyframes tourPop {
+    from { opacity: 0; transform: scale(0.94) translateY(8px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.tour-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #c4b5fd;
+    background: rgba(168, 85, 247, 0.15);
+    padding: 5px 11px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+}
+.tour-popup h4 {
+    font-size: 1.15rem;
+    margin: 0 0 8px 0;
+    color: #fff;
+}
+.tour-popup p {
+    font-size: 0.88rem;
+    line-height: 1.58;
+    color: var(--text-muted);
+    margin: 0 0 16px 0;
+}
+.tour-progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+.tour-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    transition: all 0.3s;
+}
+.tour-dot.active {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    width: 22px;
+    border-radius: 6px;
+}
+.tour-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.tour-actions .tour-counter {
+    font-size: 0.78rem;
+    color: var(--text-dark);
+    white-space: nowrap;
+}
+.tour-btns { display: flex; gap: 8px; }
+.tour-btn {
+    padding: 8px 17px;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-outfit);
+    font-weight: 600;
+    font-size: 0.82rem;
+    transition: var(--transition-smooth);
+}
+.tour-btn.primary {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+}
+.tour-btn.primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.tour-btn.ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.tour-btn.ghost:hover { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+
+.tour-skip {
+    position: fixed;
+    top: 22px;
+    right: 28px;
+    z-index: 2002;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 22px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: var(--font-outfit);
+    transition: var(--transition-smooth);
+}
+.tour-skip:hover { background: rgba(244, 63, 94, 0.35); border-color: rgba(244, 63, 94, 0.5); }
+
 

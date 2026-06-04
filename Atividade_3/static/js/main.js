@@ -788,22 +788,29 @@ async function handleIngestSingle(fileName, btn) {
 // --- HANDLERS EVENTOS CLI E API ---
 
 async function handleSetup() {
-    showLoader("Inicializando SQLite...", "Criando tabelas relacionais locais e importando exames Parquet...");
-    try {
-        const res = await fetch("/api/setup", { method: "POST" });
-        const data = await res.json();
-        
-        if (data.status === "success") {
-            showToast(data.message);
-            loadDashboardData();
-        } else {
-            showToast(data.message, "error");
+    // TRAVA DE SEGURANÇA: inicializar o banco APAGA todas as respostas e notas
+    // e reimporta as questões do zero. Exige senha de administrador.
+    showDeletePasswordModal(
+        "Inicializar o Banco APAGA todas as respostas e notas já geradas e reimporta as questões do zero. Esta ação é irreversível.",
+        async () => {
+            showLoader("Inicializando SQLite...", "Criando tabelas relacionais locais e importando exames Parquet...");
+            try {
+                const res = await fetch("/api/setup", { method: "POST" });
+                const data = await res.json();
+
+                if (data.status === "success") {
+                    showToast(data.message);
+                    loadDashboardData();
+                } else {
+                    showToast(data.message, "error");
+                }
+            } catch (err) {
+                showToast("Falha de comunicação com o backend.", "error");
+            } finally {
+                hideLoader();
+            }
         }
-    } catch (err) {
-        showToast("Falha de comunicação com o backend.", "error");
-    } finally {
-        hideLoader();
-    }
+    );
 }
 
 async function handleIngest() {
@@ -1413,4 +1420,240 @@ window.handleDownloadConsolidatedPdf = function() {
     showToast("Iniciando download do PDF consolidado da equipe...");
     window.location.href = "/api/reports/pdf";
 };
+
+// ═══════════════════════════════════════════════════════════════════════
+// TOUR GUIADO — apresentação interativa de todas as funcionalidades
+// ═══════════════════════════════════════════════════════════════════════
+(function () {
+    const STEPS = [
+        {
+            el: null, badge: "Bem-vindo",
+            title: "OAB RAG Evaluator",
+            text: "Este é um tour rápido por todas as funcionalidades da plataforma. Use <b>Próximo</b> / <b>Anterior</b> (ou as setas do teclado) para navegar, e <b>Esc</b> para sair a qualquer momento."
+        },
+        {
+            el: ".nav-menu", tab: "#btn-dashboard", badge: "Navegação",
+            title: "Menu Principal",
+            text: "Alterne entre as quatro telas da aplicação: <b>Dashboard</b> (resultados), <b>Questões</b> (explorador), <b>Vetorização</b> (base RAG) e <b>Modelos</b> (LLMs)."
+        },
+        {
+            el: ".metrics-grid", tab: "#btn-dashboard", badge: "Dashboard",
+            title: "Indicadores de Aproveitamento",
+            text: "Acompanhe a taxa de acerto <b>Sem RAG</b> vs <b>Com RAG</b> nas questões de múltipla escolha e discursivas, além do total de questões avaliadas."
+        },
+        {
+            el: ".candidate-card", tab: "#btn-dashboard", badge: "Dashboard",
+            title: "Painel de Candidatos",
+            text: "Cada integrante tem seu modelo e status. Os três botões permitem: ▶️ <b>rodar o pipeline</b>, 🗑️ <b>excluir</b> os resultados (com senha) e 📄 <b>baixar o relatório PDF</b> individual."
+        },
+        {
+            el: "#btn-action-setup", tab: "#btn-dashboard", badge: "Ações de Controle",
+            title: "Inicializar Banco",
+            text: "Cria as tabelas e importa as 808 questões. ⚠️ É <b>protegido por senha</b>, pois apaga todos os resultados existentes."
+        },
+        {
+            el: "#btn-action-ingest", tab: "#btn-dashboard", badge: "Ações de Controle",
+            title: "Indexar RAG (Chroma)",
+            text: "Lê as legislações da pasta de documentos, gera os embeddings e popula a base vetorial <b>ChromaDB</b> usada na recuperação de contexto."
+        },
+        {
+            el: "#btn-action-run", tab: "#btn-dashboard", badge: "Ações de Controle",
+            title: "Rodar Pipeline RAG",
+            text: "Executa a inferência <b>Sem/Com RAG</b> e a avaliação do <b>Juiz</b> em segundo plano, com barra de progresso em tempo real."
+        },
+        {
+            el: "#btn-action-export", tab: "#btn-dashboard", badge: "Ações de Controle",
+            title: "Exportar SQL Backup",
+            text: "Gera um dump SQL completo do banco — respostas, notas e configurações — para backup e portabilidade."
+        },
+        {
+            el: "#btn-action-delete-all", tab: "#btn-dashboard", badge: "Ações de Controle",
+            title: "Excluir Resultados",
+            text: "Limpa as respostas e notas do banco. Ação destrutiva: também é <b>protegida por senha</b> de administrador."
+        },
+        {
+            el: "#btn-action-consolidated-pdf", tab: "#btn-dashboard", badge: "Ações de Controle",
+            title: "Relatório Consolidado",
+            text: "Gera um PDF comparando o desempenho de todos os 7 candidatos em uma única visão."
+        },
+        {
+            el: "#section-questions h2", tab: "#btn-questions", badge: "Questões",
+            title: "Explorador de Questões",
+            text: "Pesquise e inspecione cada questão: enunciado, alternativas, gabarito, respostas Sem/Com RAG, notas e as justificativas do Juiz."
+        },
+        {
+            el: "#section-vectorization h1", tab: "#btn-vectorization", badge: "Vetorização",
+            title: "Base de Conhecimento RAG",
+            text: "Veja as legislações indexadas, o total de <b>chunks</b> vetorizados e o status de cada documento. É a base usada na busca semântica."
+        },
+        {
+            el: "#section-models h1", tab: "#btn-models", badge: "Modelos",
+            title: "Configuração de LLMs",
+            text: "Cadastre e valide as APIs de cada modelo (Azure, OpenAI, Groq, Gemini, Anthropic). Ao salvar, o sistema testa a conexão e marca o status <b>UP/DOWN</b>."
+        },
+        {
+            el: "#btn-tour", tab: "#btn-dashboard", badge: "Concluído",
+            title: "Tudo pronto! 🎉",
+            text: "Você conheceu todas as funcionalidades. Pode reabrir este tour quando quiser por este botão. Bom trabalho!"
+        }
+    ];
+
+    let idx = 0, overlay = null, spot = null, popup = null, skipBtn = null;
+
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+    function ensureTab(navSel) {
+        if (!navSel) return false;
+        const btn = document.querySelector(navSel);
+        if (btn && !btn.classList.contains("active")) { btn.click(); return true; }
+        return false;
+    }
+
+    function placeSpot(r) {
+        const pad = 8;
+        spot.classList.remove("no-target");
+        spot.style.top = (r.top - pad) + "px";
+        spot.style.left = (r.left - pad) + "px";
+        spot.style.width = (r.width + pad * 2) + "px";
+        spot.style.height = (r.height + pad * 2) + "px";
+    }
+
+    function placePopup(r) {
+        const pad = 16, pw = popup.offsetWidth, ph = popup.offsetHeight;
+        let top, left;
+        const spaceRight = window.innerWidth - r.right;
+        const spaceBelow = window.innerHeight - r.bottom;
+        const spaceAbove = r.top;
+        if (r.left < 320 && spaceRight > pw + pad) {        // elemento na lateral -> popup à direita
+            left = r.right + pad; top = r.top + r.height / 2 - ph / 2;
+        } else if (spaceBelow > ph + pad) {                  // espaço abaixo
+            top = r.bottom + pad; left = r.left + r.width / 2 - pw / 2;
+        } else if (spaceAbove > ph + pad) {                  // espaço acima
+            top = r.top - ph - pad; left = r.left + r.width / 2 - pw / 2;
+        } else {                                             // fallback: à direita
+            left = r.right + pad; top = r.top;
+        }
+        left = Math.max(pad, Math.min(left, window.innerWidth - pw - pad));
+        top = Math.max(pad, Math.min(top, window.innerHeight - ph - pad));
+        popup.style.transform = "";
+        popup.style.top = top + "px";
+        popup.style.left = left + "px";
+    }
+
+    function centerPopup() {
+        spot.classList.add("no-target");
+        spot.style.width = "0"; spot.style.height = "0";
+        spot.style.top = "50%"; spot.style.left = "50%";
+        popup.style.top = "50%";
+        popup.style.left = "50%";
+        popup.style.transform = "translate(-50%, -50%)";
+    }
+
+    function renderPopup(s) {
+        const dots = STEPS.map((_, k) => `<span class="tour-dot ${k === idx ? "active" : ""}"></span>`).join("");
+        const isLast = idx === STEPS.length - 1;
+        popup.innerHTML =
+            `<div class="tour-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> ${s.badge || "Tour"}</div>
+             <h4>${s.title}</h4>
+             <p>${s.text}</p>
+             <div class="tour-progress">${dots}</div>
+             <div class="tour-actions">
+                <span class="tour-counter">${idx + 1} de ${STEPS.length}</span>
+                <div class="tour-btns">
+                    ${idx > 0 ? '<button class="tour-btn ghost" data-prev>Anterior</button>' : ""}
+                    <button class="tour-btn primary" data-next>${isLast ? "Concluir <i class=\"fa-solid fa-check\"></i>" : "Próximo <i class=\"fa-solid fa-arrow-right\"></i>"}</button>
+                </div>
+             </div>`;
+        popup.querySelector("[data-next]").onclick = () => go(idx + 1);
+        const pv = popup.querySelector("[data-prev]");
+        if (pv) pv.onclick = () => go(idx - 1);
+    }
+
+    async function go(i) {
+        if (i < 0) return;
+        if (i >= STEPS.length) { teardown(); return; }
+        idx = i;
+        const s = STEPS[i];
+        if (ensureTab(s.tab)) await wait(360);
+        renderPopup(s);
+        const el = s.el ? document.querySelector(s.el) : null;
+        if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+            await wait(380);
+            const r = el.getBoundingClientRect();
+            placeSpot(r);
+            placePopup(r);
+        } else {
+            centerPopup();
+        }
+    }
+
+    function reposition() {
+        const s = STEPS[idx];
+        const el = s && s.el ? document.querySelector(s.el) : null;
+        if (el) { const r = el.getBoundingClientRect(); placeSpot(r); placePopup(r); }
+    }
+
+    function keyHandler(e) {
+        if (e.key === "Escape") teardown();
+        else if (e.key === "ArrowRight") go(idx + 1);
+        else if (e.key === "ArrowLeft") go(idx - 1);
+    }
+
+    function buildDom() {
+        overlay = document.createElement("div");
+        overlay.className = "tour-overlay";
+        spot = document.createElement("div");
+        spot.className = "tour-spotlight no-target";
+        popup = document.createElement("div");
+        popup.className = "tour-popup";
+        skipBtn = document.createElement("button");
+        skipBtn.className = "tour-skip";
+        skipBtn.innerHTML = '<i class="fa-solid fa-xmark"></i> Encerrar tour';
+        skipBtn.onclick = teardown;
+        overlay.appendChild(spot);
+        document.body.appendChild(overlay);
+        document.body.appendChild(popup);
+        document.body.appendChild(skipBtn);
+        document.addEventListener("keydown", keyHandler);
+        window.addEventListener("resize", reposition);
+    }
+
+    function teardown() {
+        document.removeEventListener("keydown", keyHandler);
+        window.removeEventListener("resize", reposition);
+        [overlay, popup, skipBtn].forEach(n => n && n.remove());
+        overlay = popup = spot = skipBtn = null;
+        // volta para o Dashboard ao final
+        const dash = document.getElementById("btn-dashboard");
+        if (dash && !dash.classList.contains("active")) dash.click();
+    }
+
+    function startTour() {
+        if (overlay) return;
+        idx = 0;
+        ensureTab("#btn-dashboard");
+        buildDom();
+        go(0);
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const btn = document.getElementById("btn-tour");
+        if (!btn) return;
+        btn.addEventListener("click", startTour);
+
+        // Oculta o botão do Tour enquanto um painel/modal sobreposto está aberto,
+        // evitando que ele fique por cima das setas de navegação do painel de questões.
+        const overlays = ["panel-overlay", "modal-run-pipeline", "modal-model-config",
+                          "modal-delete-password", "global-loader"]
+            .map(id => document.getElementById(id)).filter(Boolean);
+        const syncTourBtn = () => {
+            const anyOpen = overlays.some(o => !o.classList.contains("d-none"));
+            btn.style.display = anyOpen ? "none" : "";
+        };
+        const mo = new MutationObserver(syncTourBtn);
+        overlays.forEach(o => mo.observe(o, { attributes: true, attributeFilter: ["class"] }));
+        syncTourBtn();
+    });
+})();
 
