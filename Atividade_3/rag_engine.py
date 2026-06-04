@@ -41,6 +41,23 @@ def get_or_create_collection():
         embedding_function=emb_func
     )
 
+def get_collection_readonly():
+    """
+    Retorna a coleção apenas para operações de LEITURA de metadados
+    (count / get por 'source'), SEM carregar o modelo de embeddings.
+
+    Ler chunks e contagens não recalcula vetores — eles já estão persistidos —,
+    então essas operações não precisam do SentenceTransformer. Isso evita que o
+    painel de Vetorização dependa do download do modelo da HuggingFace (que pode
+    falhar ou estourar o timeout do gunicorn no servidor) só para exibir o status.
+    Retorna None se a coleção ainda não existir.
+    """
+    client = get_chroma_client()
+    try:
+        return client.get_collection(name=COLLECTION_NAME)
+    except Exception:
+        return None
+
 def split_text(text, chunk_size=800, chunk_overlap=150):
     """
     Fatiador de texto defensivo. Fatia o texto por parágrafos primeiro 
@@ -111,7 +128,11 @@ def get_chunks_count_for_file(file_name):
     pertencentes a um documento específico.
     """
     try:
-        collection = get_or_create_collection()
+        # Usa o acessor somente-leitura: contar chunks não precisa do modelo
+        # de embeddings, então o status carrega mesmo se o modelo não subir.
+        collection = get_collection_readonly()
+        if collection is None:
+            return 0
         results = collection.get(
             where={"source": file_name}
         )

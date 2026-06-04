@@ -836,22 +836,11 @@ async function handleRunPipeline() {
     openRunModal("all");
 }
 
-async function handleExportSQL() {
-    showLoader("Exportando SQL Backup...", "Gerando script de dump do banco SQLite relacional...");
-    try {
-        const res = await fetch("/api/export-dump", { method: "POST" });
-        const data = await res.json();
-        
-        if (data.status === "success") {
-            showToast(data.message);
-        } else {
-            showToast(data.message, "error");
-        }
-    } catch (err) {
-        showToast("Falha de comunicação com o backend.", "error");
-    } finally {
-        hideLoader();
-    }
+function handleExportSQL() {
+    // Navega para o endpoint (GET): o servidor gera o dump e o navegador
+    // dispara o download do arquivo .sql diretamente.
+    showToast("Gerando backup SQL... o download começará em instantes.");
+    window.location.href = "/api/export-dump";
 }
 
 // --- ABA DE RESPOSTAS REMOVIDA ---

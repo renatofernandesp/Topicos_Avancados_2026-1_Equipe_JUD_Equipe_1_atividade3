@@ -2,9 +2,10 @@ import os
 import sqlite3
 import json
 import threading
+import secrets
 from functools import wraps
 from flask import Flask, render_template, jsonify, request, send_from_directory, redirect, url_for, session
-from database import init_database, import_renato_subset, export_database_dump, DB_PATH, get_connection, sync_legislacoes_metadata
+from database import init_database, import_renato_subset, export_database_dump, DB_PATH, SQL_DUMP_PATH, get_connection, sync_legislacoes_metadata
 from rag_engine import ingest_documents, DOCS_DIR, ingest_single_document
 from pipeline import call_azure_openai_chat, execute_inference_loop, execute_judge_evaluation
 from analytics import load_results, run_statistical_analysis, PLOT_PATH
@@ -20,7 +21,11 @@ EVAL_STATUS = {
 }
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
-app.secret_key = os.getenv("FLASK_SECRET_KEY", "ufs-oab-rag-secret-token-key-123!")
+# Chave de assinatura de sessão: SEMPRE via ambiente. Sem fallback fixo no código
+# (uma chave pública permitiria forjar cookies de sessão). Se não houver variável
+# de ambiente, gera uma aleatória por processo — segura, porém invalida as sessões
+# a cada reinício, sinalizando que FLASK_SECRET_KEY precisa ser definida no .env.
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
 @app.after_request
 def add_header(response):
@@ -29,9 +34,17 @@ def add_header(response):
     response.headers["Expires"] = "0"
     return response
 
-# Credenciais do Administrador para deploy externo
+# Credenciais do Administrador — definidas EXCLUSIVAMENTE por variável de ambiente.
+# Nunca embuta a senha no código: este arquivo é versionado em repositório público.
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "ufs@thom@s!@#")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
+if not ADMIN_PASSWORD:
+    # Sem senha no ambiente: gera uma aleatória nesta sessão (impede login com
+    # senha padrão pública). Defina ADMIN_PASSWORD no .env do servidor para ter
+    # uma senha fixa e conhecida apenas por você.
+    ADMIN_PASSWORD = secrets.token_urlsafe(24)
+    print("[Auth] AVISO: ADMIN_PASSWORD nao definido no ambiente. "
+          "Senha temporaria valida apenas ate o proximo reinicio:", ADMIN_PASSWORD)
 
 def login_required(f):
     @wraps(f)
@@ -440,13 +453,24 @@ def get_stats():
         "plot_url": plot_url
     })
 
-@app.route("/api/export-dump", methods=["POST"])
+@app.route("/api/export-dump", methods=["GET", "POST"])
 @login_required
 def export_dump():
-    """API para disparar a geração do arquivo dump SQL."""
+    """Gera o dump SQL do banco e o entrega como download para o usuário."""
     try:
         export_database_dump()
-        return jsonify({"status": "success", "message": "Arquivo dump SQL de backup gerado com sucesso!"})
+
+        if not os.path.exists(SQL_DUMP_PATH):
+            return jsonify({"status": "error", "message": "Falha ao gerar o arquivo de backup SQL."}), 500
+
+        # POST mantém o comportamento antigo (apenas confirma a geração via JSON);
+        # GET entrega o arquivo .sql como download direto no navegador.
+        if request.method == "POST":
+            return jsonify({"status": "success", "message": "Arquivo dump SQL de backup gerado com sucesso!"})
+
+        dump_dir = os.path.dirname(SQL_DUMP_PATH)
+        dump_name = os.path.basename(SQL_DUMP_PATH)
+        return send_from_directory(dump_dir, dump_name, as_attachment=True)
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
